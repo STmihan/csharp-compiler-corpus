@@ -1,8 +1,11 @@
-# What the corpus compiles. One [[library]] each:
+# What the corpus compiles. LIBRARIES.md is written from this: after a change, run
+# `python corpus.py describe`. One [[library]] each:
 #
 #   name             how it is called, and the name of its assembly
 #   about            what it is
 #   why              what it asks of a compiler that the others do not
+#   license          its license, as SPDX names it, and
+#   license_file     where in its repository the text is
 #   path             where it is: a submodule in libraries/, or a folder in own/
 #   sources          folders whose *.cs are compiled, relative to `path`
 #   exclude          file name patterns left out of them
@@ -21,6 +24,8 @@ why = """
 Old and widely used code that builds for many frameworks: some 660 `#if` decide what is compiled. It reads
 types by reflection, writes IL with `ILGenerator`, and overloads one conversion operator for every
 primitive type."""
+license = "MIT"
+license_file = "LICENSE.md"
 path = "libraries/Newtonsoft.Json"
 sources = ["Src/Newtonsoft.Json"]
 defines = [
@@ -96,6 +101,8 @@ about = "structured logging"
 why = """
 Overloads that differ in little: `params` arrays beside `params ReadOnlySpan`, generic ones, and
 priorities between them. Small, and quick to compile, so a good one to begin with."""
+license = "Apache-2.0"
+license_file = "LICENSE"
 path = "libraries/serilog"
 sources = ["src/Serilog"]
 defines = [
@@ -119,6 +126,8 @@ about = "object mapping for SQL"
 why = """
 Iterators, `async` and `dynamic` in one file of 4300 lines, and a mapper that writes its own IL at run
 time. It needs what the regex generator of the SDK writes."""
+license = "Apache-2.0"
+license_file = "License.txt"
 path = "libraries/Dapper"
 sources = ["Dapper"]
 regex_generator = true
@@ -129,6 +138,8 @@ about = "dates and times"
 why = """
 Structs that behave like numbers: more than 130 operators, interfaces implemented explicitly, `readonly`
 members. One operator taken for another gives a wrong date."""
+license = "Apache-2.0"
+license_file = "LICENSE.txt"
 path = "libraries/nodatime"
 sources = ["src/NodaTime"]
 program = "programs/NodaTime.cs"
@@ -139,6 +150,8 @@ about = "more LINQ operators"
 why = """
 Iterators: 166 `yield`s, many in local functions so that arguments are checked first. A generated file of
 7300 lines wraps every operator, which makes for many overloads that take lambdas."""
+license = "Apache-2.0"
+license_file = "COPYING.txt"
 path = "libraries/MoreLINQ"
 sources = ["MoreLinq"]
 defines = ["MORELINQ", "DYNAMIC_CODE_FALLBACK"]
@@ -149,6 +162,8 @@ name = "Polly"
 about = "retries, timeouts and circuit breakers"
 why = """
 `async` over `ValueTask`, with state passed through generic parameters to lambdas that capture nothing."""
+license = "BSD-3-Clause"
+license_file = "LICENSE"
 path = "libraries/Polly"
 sources = ["src/Polly.Core"]
 program = "programs/Polly.cs"
@@ -165,6 +180,8 @@ about = "text for people"
 why = """
 Tables of words for dozens of languages, `switch` expressions and records. It is the one library with a
 source generator of its own, so it checks that the output of a generator compiles."""
+license = "MIT"
+license_file = "license.txt"
 path = "libraries/Humanizer"
 sources = ["src/Humanizer"]
 program = "programs/Humanizer.cs"
@@ -186,6 +203,8 @@ name = "FluentValidation"
 about = "validation rules"
 why = """
 Fluent generics: one chain of calls infers its type arguments from expression trees, step after step."""
+license = "Apache-2.0"
+license_file = "License.txt"
 path = "libraries/FluentValidation"
 sources = ["src/FluentValidation"]
 program = "programs/FluentValidation.cs"
@@ -199,6 +218,8 @@ about = "Markdown"
 why = """
 A fast parser: generic structs with interface constraints, spans, `stackalloc` and `goto`, and the `field`
 keyword of C# 14."""
+license = "BSD-2-Clause"
+license_file = "license.txt"
 path = "libraries/markdig"
 sources = ["src/Markdig"]
 program = "programs/Markdig.cs"
@@ -211,6 +232,8 @@ about = "YAML"
 why = """
 Plain object-oriented code: events, a wide class hierarchy, generic constraints, structs passed by `in`.
 It is here for being ordinary."""
+license = "MIT"
+license_file = "LICENSE.txt"
 path = "libraries/YamlDotNet"
 sources = ["YamlDotNet"]
 program = "programs/YamlDotNet.cs"
@@ -221,6 +244,8 @@ about = "CSV"
 why = """
 A parser that uses the newest there is: SIMD, `ref struct`s, spans and extension blocks, beside records
 that take part in `dynamic` binding."""
+license = "MS-PL OR Apache-2.0"
+license_file = "LICENSE.txt"
 path = "libraries/CsvHelper"
 sources = ["src/CsvHelper"]
 program = "programs/CsvHelper.cs"
@@ -233,6 +258,8 @@ about = "state machines"
 why = """
 Everything is nested in `StateMachine<TState, TTrigger>`, a class in some thirty parts. Nested types have
 to carry the type parameters of the types around them."""
+license = "Apache-2.0"
+license_file = "LICENSE"
 path = "libraries/stateless"
 sources = ["src/Stateless"]
 defines = ["TASKS"]
@@ -244,6 +271,8 @@ about = "templates"
 why = """
 A parser and an interpreter whose `async` half is generated from the other. 250 partial declarations and
 317 `#if`."""
+license = "BSD-2-Clause"
+license_file = "license.txt"
 path = "libraries/scriban"
 sources = ["src/Scriban"]
 defines = ["SCRIBAN_PUBLIC"]
@@ -255,6 +284,8 @@ about = "an embedded database"
 why = """
 Iterators, locks, buffers read through pointers, imports of native functions, and a translator of LINQ
 expressions to its own query language."""
+license = "MIT"
+license_file = "LICENSE"
 path = "libraries/LiteDB"
 sources = ["LiteDB"]
 exclude = ["*.NetStd.cs"]
@@ -267,6 +298,8 @@ about = "fake data"
 why = """
 Rules given as expression trees, and generated data from a fixed seed: a program that uses it prints the
 same text only if every step is the same."""
+license = "MIT"
+license_file = "LICENSE"
 path = "libraries/Bogus"
 sources = ["Source/Bogus"]
 program = "programs/Bogus.cs"
@@ -278,6 +311,8 @@ why = """
 The hardest on structs: 8000 uses of vector types, 250 type parameters constrained to `unmanaged`, 2400
 `in` parameters, pointers, explicit layout and static abstract members. The simulation adds up small
 errors, so a wrong instruction changes the result."""
+license = "Apache-2.0"
+license_file = "LICENSE.md"
 path = "libraries/bepuphysics2"
 sources = ["BepuUtilities", "BepuPhysics"]
 # Its two projects are compiled as one, and each has `[module: SkipLocalsInit]` where not DEBUG.
@@ -290,6 +325,8 @@ about = "UDP networking"
 why = """
 Native sockets for Windows and for Unix through `[DllImport]`, whose library names are constants, and
 packets read and written through pointers."""
+license = "MIT"
+license_file = "LICENSE.txt"
 path = "libraries/LiteNetLib"
 sources = ["LiteNetLib"]
 defines = ["LITENETLIB_UNSAFE"]
@@ -301,6 +338,8 @@ about = "cryptography"
 why = """
 Size: 2300 files and 468 000 lines, with tables in single files of 23 000 lines and a line of 23 000
 characters. Bit arithmetic throughout, where one wrong instruction gives another hash."""
+license = "MIT"
+license_file = "LICENSE.md"
 path = "libraries/bc-csharp"
 sources = ["crypto/src"]
 program = "programs/BouncyCastle.cs"
@@ -311,6 +350,8 @@ about = "linear algebra and statistics"
 why = """
 Very long bodies: a file of 7600 lines translated from Fortran, with 484 `goto`s in it, and arrays of
 constants on a line of 29 000 characters. Overloads for four number types, and operators between matrices."""
+license = "MIT"
+license_file = "LICENSE.md"
 path = "libraries/mathnet-numerics"
 sources = ["src/Numerics"]
 program = "programs/MathNetNumerics.cs"
@@ -325,6 +366,8 @@ why = """
 The hardest on type inference: higher kinds emulated with generics nested many deep, 2200 operators, 820
 extension blocks and static abstract members. Most of it is one expression that has to infer everything,
 and a compiler that is not careful there takes minutes."""
+license = "MIT"
+license_file = "LICENSE.md"
 path = "libraries/language-ext"
 sources = ["LanguageExt.Core"]
 defines = ["CONTRACTS_FULL"]
@@ -338,6 +381,8 @@ about = "expression trees compiled to IL"
 why = """
 Four files, one of them of 15 000 lines, that turn expression trees into IL with some 770 uses of
 `ILGenerator` and its opcodes. What they write at run time runs only if they were compiled right."""
+license = "MIT"
+license_file = "LICENSE"
 path = "libraries/FastExpressionCompiler"
 sources = ["src/FastExpressionCompiler"]
 program = "programs/FastExpressionCompiler.cs"
@@ -349,6 +394,8 @@ why = """
 One interface implemented in several constructions by one type, such as `IStore<int, string>` and
 `IStore<string, string>`, and reached through type parameters. None of the others does this with indexers,
 properties, events and static abstract members at once."""
+license = "MIT"
+license_file = "LICENSE"
 path = "own/Constructions"
 sources = ["."]
 program = "programs/Constructions.cs"
@@ -359,6 +406,8 @@ about = "the C# compiler itself"
 why = """
 Everything else at once: 2200 files and 787 000 lines, a generated file of 39 000, 1300 property patterns,
 870 `switch` expressions, nullable structs, and local functions inside generic methods."""
+license = "MIT"
+license_file = "License.txt"
 path = "libraries/roslyn"
 sources = [
     "src/Dependencies",

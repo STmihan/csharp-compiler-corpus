@@ -1,0 +1,17 @@
+name: LIBRARIES.md
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  up-to-date:
+    runs-on: ubuntu-latest
+    steps:
+      # Without the submodules: the page needs only the commits they are at.
+      - uses: actions/checkout@v7
+      - run: python3 corpus.py describe --check

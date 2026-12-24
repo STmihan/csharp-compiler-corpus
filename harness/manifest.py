@@ -16,6 +16,8 @@ class Library:
     name: str
     about: str
     why: str
+    license: str
+    license_file: str
     path: str
     sources: tuple[str, ...]
     exclude: tuple[str, ...] = ()

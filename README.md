@@ -64,9 +64,10 @@ assembly, `verify.txt`, and the program with its output.
 
 ## What is in it
 
-[`libraries.toml`](libraries.toml) says of each library what it is, **why it is here**, how it is compiled,
-and which version of .NET it is not for. Each asks something else of a compiler: size,
-unsafe code, type inference, `async`, expression trees, generated code, or simply being ordinary.
+**[LIBRARIES.md](LIBRARIES.md)** says of each library what it is, why it is here, and which license and
+commit it is at. Each asks something else of a compiler: size, unsafe code, type inference, `async`,
+expression trees, generated code, or simply being ordinary. The page is written from
+[`libraries.toml`](libraries.toml), which also has how each is compiled.
 
 Source generators run under `csc` beforehand, and both compilers get what they wrote. So a compiler needs
 no support for generators.
@@ -79,9 +80,13 @@ git submodule add --depth 1 https://github.com/owner/project libraries/project
 
 Describe it in `libraries.toml`; `why` is what it has that the others do not. Add a program to `programs/`
 that prints something that does not depend on the machine or the time, and run
-`python corpus.py run --only Project`.
 
-To move one to a newer commit, check that commit out in its folder, run the corpus, and commit the change.
+```sh
+python corpus.py run --only Project
+python corpus.py describe            # writes LIBRARIES.md
+```
+
+To move one to a newer commit, check that commit out in its folder, `git add` it, and run the same two.
 
 ## License
 

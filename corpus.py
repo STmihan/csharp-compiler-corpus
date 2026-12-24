@@ -2,6 +2,7 @@
 """Compiles a corpus of real C# with a compiler, and compares what comes out with what `csc` makes.
 
     python corpus.py list
+    python corpus.py describe [--check]                   write LIBRARIES.md, or see that it is up to date
     python corpus.py run                                  check the corpus with csc alone
     python corpus.py run [options] -- COMPILER [ARG...]   check a compiler
 
@@ -19,7 +20,7 @@ import shutil
 import sys
 import threading
 
-from harness import dotnet, manifest, sources
+from harness import describe, dotnet, manifest, sources
 from harness.dotnet import RUN_TIMEOUT_SECS, Framework, Result
 from harness.manifest import ROOT, Library
 
@@ -206,6 +207,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list", help="show the libraries")
+    page = commands.add_parser("describe", help="write LIBRARIES.md from libraries.toml")
+    page.add_argument("--check", action="store_true", help="only see whether it is up to date")
     options = commands.add_parser("run", help="compile the libraries and compare")
     options.add_argument("--net", default="", help="major versions of .NET, such as 8,10 (every installed one)")
     options.add_argument("--only", default="", help="names of libraries, separated by commas")
@@ -217,6 +220,9 @@ def main() -> int:
         for library in manifest.load():
             print(f"{library.name:22s} {library.about}{' (large)' if library.large else ''}")
         return 0
+    if arguments.command == "describe":
+        libraries = manifest.load()
+        return describe.check(libraries) if arguments.check else describe.write(libraries)
     return run(arguments, compiler)
 
 
