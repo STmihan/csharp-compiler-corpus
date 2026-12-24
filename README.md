@@ -90,4 +90,4 @@ To move one to a newer commit, check that commit out in its folder, run the corp
 
 ## License
 
-[MIT](LICENSE). The libraries are not part of this repository and have licenses of their own.
+[MIT](LICENSE); [NOTICE](NOTICE) names what comes from elsewhere. The libraries are not part of this repository and have licenses of their own.

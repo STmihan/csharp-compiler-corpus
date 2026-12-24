@@ -1,0 +1,12 @@
+These programs come from Rustlyn, https://github.com/stasiandr/rustlyn, and are used under the MIT
+license, whose text is in LICENSE:
+
+    programs/FluentValidation.cs
+    programs/Humanizer.cs
+    programs/MoreLinq.cs
+    programs/NewtonsoftJson.cs
+    programs/NodaTime.cs
+    programs/Polly.cs
+    programs/Serilog.cs
+
+Copyright (c) 2026 Stanislav Datsyuk
