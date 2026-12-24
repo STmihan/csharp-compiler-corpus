@@ -255,8 +255,9 @@ about = "linear algebra; operators and very long methods"
 path = "libraries/mathnet-numerics"
 sources = ["src/Numerics"]
 program = "programs/MathNetNumerics.cs"
-# The first preview of span conversions takes `array.Reverse()` for the one of `Span<T>`.
-skip_net = [9]
+# C# 14 takes `array.Reverse()` for the one of `Span<T>`, until .NET 10 gives arrays one of their own.
+# The csc of .NET 8 is older than that, and compiles it.
+skip_net = [8, 9]
 
 [[library]]
 name = "LanguageExt.Core"
