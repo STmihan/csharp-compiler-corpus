@@ -1,0 +1,88 @@
+[submodule "libraries/bc-csharp"]
+	path = libraries/bc-csharp
+	url = https://github.com/bcgit/bc-csharp.git
+	shallow = true
+[submodule "libraries/bepuphysics2"]
+	path = libraries/bepuphysics2
+	url = https://github.com/bepu/bepuphysics2.git
+	shallow = true
+[submodule "libraries/Bogus"]
+	path = libraries/Bogus
+	url = https://github.com/bchavez/Bogus.git
+	shallow = true
+[submodule "libraries/CsvHelper"]
+	path = libraries/CsvHelper
+	url = https://github.com/JoshClose/CsvHelper.git
+	shallow = true
+[submodule "libraries/Dapper"]
+	path = libraries/Dapper
+	url = https://github.com/DapperLib/Dapper.git
+	shallow = true
+[submodule "libraries/FastExpressionCompiler"]
+	path = libraries/FastExpressionCompiler
+	url = https://github.com/dadhi/FastExpressionCompiler.git
+	shallow = true
+[submodule "libraries/FluentValidation"]
+	path = libraries/FluentValidation
+	url = https://github.com/FluentValidation/FluentValidation.git
+	shallow = true
+[submodule "libraries/Humanizer"]
+	path = libraries/Humanizer
+	url = https://github.com/Humanizr/Humanizer.git
+	shallow = true
+[submodule "libraries/language-ext"]
+	path = libraries/language-ext
+	url = https://github.com/louthy/language-ext.git
+	shallow = true
+[submodule "libraries/LiteDB"]
+	path = libraries/LiteDB
+	url = https://github.com/litedb-org/LiteDB.git
+	shallow = true
+[submodule "libraries/LiteNetLib"]
+	path = libraries/LiteNetLib
+	url = https://github.com/RevenantX/LiteNetLib.git
+	shallow = true
+[submodule "libraries/markdig"]
+	path = libraries/markdig
+	url = https://github.com/xoofx/markdig.git
+	shallow = true
+[submodule "libraries/mathnet-numerics"]
+	path = libraries/mathnet-numerics
+	url = https://github.com/mathnet/mathnet-numerics.git
+	shallow = true
+[submodule "libraries/MoreLINQ"]
+	path = libraries/MoreLINQ
+	url = https://github.com/morelinq/MoreLINQ.git
+	shallow = true
+[submodule "libraries/Newtonsoft.Json"]
+	path = libraries/Newtonsoft.Json
+	url = https://github.com/JamesNK/Newtonsoft.Json.git
+	shallow = true
+[submodule "libraries/nodatime"]
+	path = libraries/nodatime
+	url = https://github.com/nodatime/nodatime.git
+	shallow = true
+[submodule "libraries/Polly"]
+	path = libraries/Polly
+	url = https://github.com/App-vNext/Polly.git
+	shallow = true
+[submodule "libraries/roslyn"]
+	path = libraries/roslyn
+	url = https://github.com/dotnet/roslyn.git
+	shallow = true
+[submodule "libraries/scriban"]
+	path = libraries/scriban
+	url = https://github.com/scriban/scriban.git
+	shallow = true
+[submodule "libraries/serilog"]
+	path = libraries/serilog
+	url = https://github.com/serilog/serilog.git
+	shallow = true
+[submodule "libraries/stateless"]
+	path = libraries/stateless
+	url = https://github.com/dotnet-state-machine/stateless.git
+	shallow = true
+[submodule "libraries/YamlDotNet"]
+	path = libraries/YamlDotNet
+	url = https://github.com/aaubry/YamlDotNet.git
+	shallow = true

@@ -1,0 +1,307 @@
+# What the corpus compiles. One [[library]] each:
+#
+#   name             how it is called, and the name of its assembly
+#   path             where it is: a submodule in libraries/, or a folder in own/
+#   sources          folders whose *.cs are compiled, relative to `path`
+#   exclude          file name patterns left out of them
+#   defines          symbols of its own; the ones of the framework are added
+#   program          a program that uses it, whose output is compared
+#   implicit_usings  global usings its own build adds
+#   skip_net         versions of .NET whose own csc does not compile it
+#   large            left out of a run unless it is named or --all is given
+#
+# and a few things only some need, explained where they are used.
+
+[[library]]
+name = "Newtonsoft.Json"
+about = "JSON; reflection, dynamic and a great many #if"
+path = "libraries/Newtonsoft.Json"
+sources = ["Src/Newtonsoft.Json"]
+defines = [
+    "HAVE_APPCONTEXT",
+    "HAVE_ADO_NET",
+    "HAVE_APP_DOMAIN",
+    "HAVE_ASYNC",
+    "HAVE_ASYNC_DISPOSABLE",
+    "HAVE_BIG_INTEGER",
+    "HAVE_BINARY_FORMATTER",
+    "HAVE_BINARY_SERIALIZATION",
+    "HAVE_BINARY_EXCEPTION_SERIALIZATION",
+    "HAVE_CHAR_TO_LOWER_WITH_CULTURE",
+    "HAVE_CHAR_TO_STRING_WITH_CULTURE",
+    "HAVE_COM_ATTRIBUTES",
+    "HAVE_COMPONENT_MODEL",
+    "HAVE_CONCURRENT_COLLECTIONS",
+    "HAVE_COVARIANT_GENERICS",
+    "HAVE_DATA_CONTRACTS",
+    "HAVE_DATE_TIME_OFFSET",
+    "HAVE_DB_NULL_TYPE_CODE",
+    "HAVE_DYNAMIC",
+    "HAVE_EMPTY_TYPES",
+    "HAVE_ENTITY_FRAMEWORK",
+    "HAVE_EXPRESSIONS",
+    "HAVE_FAST_REVERSE",
+    "HAVE_FSHARP_TYPES",
+    "HAVE_FULL_REFLECTION",
+    "HAVE_GUID_TRY_PARSE",
+    "HAVE_HASH_SET",
+    "HAVE_ICLONEABLE",
+    "HAVE_ICONVERTIBLE",
+    "HAVE_IGNORE_DATA_MEMBER_ATTRIBUTE",
+    "HAVE_INOTIFY_COLLECTION_CHANGED",
+    "HAVE_INOTIFY_PROPERTY_CHANGING",
+    "HAVE_ISET",
+    "HAVE_LINQ",
+    "HAVE_MEMORY_BARRIER",
+    "HAVE_METHOD_IMPL_ATTRIBUTE",
+    "HAVE_NON_SERIALIZED_ATTRIBUTE",
+    "HAVE_READ_ONLY_COLLECTIONS",
+    "HAVE_REFLECTION_EMIT",
+    "HAVE_REGEX_TIMEOUTS",
+    "HAVE_SECURITY_SAFE_CRITICAL_ATTRIBUTE",
+    "HAVE_SERIALIZATION_BINDER_BIND_TO_NAME",
+    "HAVE_STREAM_READER_WRITER_CLOSE",
+    "HAVE_STRING_JOIN_WITH_ENUMERABLE",
+    "HAVE_TIME_SPAN_PARSE_WITH_CULTURE",
+    "HAVE_TIME_SPAN_TO_STRING_WITH_CULTURE",
+    "HAVE_TIME_ZONE_INFO",
+    "HAVE_TRACE_WRITER",
+    "HAVE_TYPE_DESCRIPTOR",
+    "HAVE_UNICODE_SURROGATE_DETECTION",
+    "HAVE_VARIANT_TYPE_PARAMETERS",
+    "HAVE_VERSION_TRY_PARSE",
+    "HAVE_XLINQ",
+    "HAVE_XML_DOCUMENT",
+    "HAVE_XML_DOCUMENT_TYPE",
+    "HAVE_CONCURRENT_DICTIONARY",
+    "HAVE_INDEXOF_STRING_COMPARISON",
+    "HAVE_REPLACE_STRING_COMPARISON",
+    "HAVE_GETHASHCODE_STRING_COMPARISON",
+    "HAVE_NULLABLE_ATTRIBUTES",
+    "HAVE_DYNAMIC_CODE_COMPILED",
+    "HAS_ARRAY_EMPTY",
+    "HAVE_DATE_ONLY",
+]
+program = "programs/NewtonsoftJson.cs"
+
+[[library]]
+name = "Serilog"
+about = "structured logging"
+path = "libraries/serilog"
+sources = ["src/Serilog"]
+defines = [
+    "FEATURE_DEFAULT_INTERFACE",
+    "FEATURE_SPAN",
+    "FEATURE_ITUPLE",
+    "FEATURE_DATE_AND_TIME_ONLY",
+    "FEATURE_ASYNCDISPOSABLE",
+    "FEATURE_WRITE_STRINGBUILDER",
+    "FEATURE_TOHEXSTRING",
+    "FEATURE_DICTIONARYTRYADD",
+]
+program = "programs/Serilog.cs"
+implicit_usings = ["System", "System.Collections.Generic", "System.IO", "System.Linq", "System.Threading", "System.Threading.Tasks"]
+# `OverloadResolutionPriority` came with .NET 9.
+skip_net = [8]
+
+[[library]]
+name = "Dapper"
+about = "object mapping; IL generation and dynamic"
+path = "libraries/Dapper"
+sources = ["Dapper"]
+regex_generator = true
+
+[[library]]
+name = "NodaTime"
+about = "dates and times; operators and structs"
+path = "libraries/nodatime"
+sources = ["src/NodaTime"]
+program = "programs/NodaTime.cs"
+
+[[library]]
+name = "MoreLinq"
+about = "LINQ operators; iterators and overloads"
+path = "libraries/MoreLINQ"
+sources = ["MoreLinq"]
+defines = ["MORELINQ", "DYNAMIC_CODE_FALLBACK"]
+program = "programs/MoreLinq.cs"
+
+[[library]]
+name = "Polly"
+about = "resilience pipelines; async and ValueTask"
+path = "libraries/Polly"
+sources = ["src/Polly.Core"]
+program = "programs/Polly.cs"
+implicit_usings = [
+    "System", "System.Collections.Generic", "System.IO", "System.Linq", "System.Threading", "System.Threading.Tasks",
+    "Polly.Utils", "System.Collections", "System.Collections.Concurrent", "System.Diagnostics", "System.Reflection",
+]
+# `DebuggerDisableUserUnhandledExceptions` came with .NET 9.
+skip_net = [8]
+
+[[library]]
+name = "Humanizer"
+about = "text for people; needs its own source generator"
+path = "libraries/Humanizer"
+sources = ["src/Humanizer"]
+program = "programs/Humanizer.cs"
+implicit_usings = [
+    "System", "System.Collections.Generic", "System.IO", "System.Linq", "System.Threading", "System.Threading.Tasks",
+    "CharSpan = System.ReadOnlySpan<System.Char>",
+]
+regex_generator = true
+# Its own source generator is built first, and then run over the library.
+generator_sources = [
+    "src/Humanizer.SourceGenerators",
+    "src/Humanizer/Inflections/InflectionUnicodeData.cs",
+    "src/Humanizer/Localisation/GrammaticalNumber/CardinalPluralRuleMetadata.cs",
+]
+additional_files = "src/Humanizer/Locales/*.yml"
+
+[[library]]
+name = "FluentValidation"
+about = "validation; expression trees and fluent generics"
+path = "libraries/FluentValidation"
+sources = ["src/FluentValidation"]
+program = "programs/FluentValidation.cs"
+regex_generator = true
+# What Zomp.SyncMethodGenerator would write is derived by the harness.
+sync_methods = true
+
+[[library]]
+name = "Markdig"
+about = "Markdown; spans and pooled parsers"
+path = "libraries/markdig"
+sources = ["src/Markdig"]
+program = "programs/Markdig.cs"
+# `field` came with C# 14, and the SDK of .NET 9 has it as a preview.
+skip_net = [8]
+
+[[library]]
+name = "YamlDotNet"
+about = "YAML"
+path = "libraries/YamlDotNet"
+sources = ["YamlDotNet"]
+program = "programs/YamlDotNet.cs"
+
+[[library]]
+name = "CsvHelper"
+about = "CSV; expression trees"
+path = "libraries/CsvHelper"
+sources = ["src/CsvHelper"]
+program = "programs/CsvHelper.cs"
+# Extension blocks, in its polyfills, came with C# 14; the SDK of .NET 9 has them as a preview.
+skip_net = [8]
+
+[[library]]
+name = "Stateless"
+about = "state machines; nested generics"
+path = "libraries/stateless"
+sources = ["src/Stateless"]
+defines = ["TASKS"]
+program = "programs/Stateless.cs"
+
+[[library]]
+name = "Scriban"
+about = "templates; a parser and an interpreter"
+path = "libraries/scriban"
+sources = ["src/Scriban"]
+defines = ["SCRIBAN_PUBLIC"]
+program = "programs/Scriban.cs"
+
+[[library]]
+name = "LiteDB"
+about = "an embedded database; unsafe buffers"
+path = "libraries/LiteDB"
+sources = ["LiteDB"]
+exclude = ["*.NetStd.cs"]
+defines = ["HAVE_SHA1_MANAGED", "HAVE_APP_DOMAIN", "HAVE_PROCESS", "HAVE_ENVIRONMENT"]
+program = "programs/LiteDB.cs"
+
+[[library]]
+name = "Bogus"
+about = "fake data"
+path = "libraries/Bogus"
+sources = ["Source/Bogus"]
+program = "programs/Bogus.cs"
+
+[[library]]
+name = "BepuPhysics2"
+about = "3D physics; unsafe code and SIMD"
+path = "libraries/bepuphysics2"
+sources = ["BepuUtilities", "BepuPhysics"]
+# Its two projects are compiled as one, and each has `[module: SkipLocalsInit]` where not DEBUG.
+defines = ["DEBUG"]
+program = "programs/BepuPhysics2.cs"
+
+[[library]]
+name = "LiteNetLib"
+about = "UDP networking; unsafe code"
+path = "libraries/LiteNetLib"
+sources = ["LiteNetLib"]
+defines = ["LITENETLIB_UNSAFE"]
+program = "programs/LiteNetLib.cs"
+
+[[library]]
+name = "BouncyCastle"
+about = "cryptography; more than 2300 files"
+path = "libraries/bc-csharp"
+sources = ["crypto/src"]
+program = "programs/BouncyCastle.cs"
+
+[[library]]
+name = "MathNet.Numerics"
+about = "linear algebra; operators and very long methods"
+path = "libraries/mathnet-numerics"
+sources = ["src/Numerics"]
+program = "programs/MathNetNumerics.cs"
+# The first preview of span conversions takes `array.Reverse()` for the one of `Span<T>`.
+skip_net = [9]
+
+[[library]]
+name = "LanguageExt.Core"
+about = "functional programming; higher-kinded generics and static abstract members"
+path = "libraries/language-ext"
+sources = ["LanguageExt.Core"]
+defines = ["CONTRACTS_FULL"]
+program = "programs/LanguageExt.cs"
+# Extension blocks came with C# 14.
+skip_net = [8, 9]
+
+[[library]]
+name = "FastExpressionCompiler"
+about = "expression trees compiled to IL"
+path = "libraries/FastExpressionCompiler"
+sources = ["src/FastExpressionCompiler"]
+program = "programs/FastExpressionCompiler.cs"
+
+[[library]]
+name = "Constructions"
+about = "written for this corpus: one interface implemented in several constructions"
+path = "own/Constructions"
+sources = ["."]
+program = "programs/Constructions.cs"
+
+[[library]]
+name = "Roslyn"
+about = "the C# compiler itself; 2200 files"
+path = "libraries/roslyn"
+sources = [
+    "src/Dependencies",
+    "src/Compilers/Core/Portable",
+    "src/Compilers/Core/AnalyzerDriver",
+    "src/Compilers/CSharp/Portable",
+    "src/Compilers/CSharp/CSharpAnalyzerDriver",
+]
+large = true
+regex_generator = true
+# Assemblies of the SDK folder it references beside the framework.
+sdk_references = ["System.IO.Hashing.dll"]
+# Off in its own build too.
+nowarn = ["RSEXPERIMENTAL006"]
+resources = [
+    { file = "src/Compilers/Core/Portable/CodeAnalysisResources.resx", class = "Microsoft.CodeAnalysis.CodeAnalysisResources" },
+    { file = "src/Compilers/CSharp/Portable/CSharpResources.resx", class = "Microsoft.CodeAnalysis.CSharp.CSharpResources" },
+]
+# It uses the C# of .NET 10, and an assembly that SDK is the first to have.
+skip_net = [8, 9]
