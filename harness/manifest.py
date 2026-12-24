@@ -15,6 +15,7 @@ SUBMODULES = "libraries/"
 class Library:
     name: str
     about: str
+    why: str
     path: str
     sources: tuple[str, ...]
     exclude: tuple[str, ...] = ()

@@ -64,15 +64,9 @@ assembly, `verify.txt`, and the program with its output.
 
 ## What is in it
 
-[`libraries.toml`](libraries.toml) describes the libraries and says which version of .NET each is not for.
-
-- **Libraries**: Newtonsoft.Json, Serilog, Dapper, NodaTime, MoreLinq, Polly, Humanizer, FluentValidation,
-  Markdig, YamlDotNet, CsvHelper, Stateless, Scriban, LiteDB, Bogus
-- **Hard on a compiler**: BepuPhysics2 (SIMD and unsafe code), LiteNetLib (unsafe code), BouncyCastle (2300
-  files), MathNet.Numerics (very long methods), LanguageExt.Core (higher-kinded generics, static abstract
-  members), FastExpressionCompiler (expression trees)
-- **Roslyn**: the C# compiler, 2200 files
-- **Constructions**, in `own/`: one interface implemented in several constructions at once
+[`libraries.toml`](libraries.toml) says of each library what it is, **why it is here**, how it is compiled,
+and which version of .NET it is not for. Each asks something else of a compiler: size,
+unsafe code, type inference, `async`, expression trees, generated code, or simply being ordinary.
 
 Source generators run under `csc` beforehand, and both compilers get what they wrote. So a compiler needs
 no support for generators.
@@ -83,8 +77,9 @@ no support for generators.
 git submodule add --depth 1 https://github.com/owner/project libraries/project
 ```
 
-Describe it in `libraries.toml`, add a program to `programs/` that prints something that does not depend on
-the machine or the time, and run `python corpus.py run --only Project`.
+Describe it in `libraries.toml`; `why` is what it has that the others do not. Add a program to `programs/`
+that prints something that does not depend on the machine or the time, and run
+`python corpus.py run --only Project`.
 
 To move one to a newer commit, check that commit out in its folder, run the corpus, and commit the change.
 
