@@ -84,7 +84,7 @@ def find_dotnet(given: pathlib.Path | None) -> pathlib.Path:
         return path
     found = shutil.which("dotnet")
     if not found:
-        raise SystemExit("No .NET SDK found. Install one from https://dot.net, or pass --dotnet FOLDER")
+        raise SystemExit("No .NET SDK found. Install one from https://dot.net, or say where it is in DOTNET_ROOT")
     return pathlib.Path(found).resolve()
 
 
