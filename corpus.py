@@ -5,6 +5,7 @@
     python corpus.py describe [--check]                   write LIBRARIES.md, or see that it is up to date
     python corpus.py run                                  check the corpus with csc alone
     python corpus.py run [options] -- COMPILER [ARG...]   check a compiler
+    python corpus.py run --profile unity ...              as C# 9, optimized; or `release`, instead of `modern`
 
 COMPILER is started as `csc` is, `COMPILER ARG... /noconfig @options.rsp`. See README.md.
 """
@@ -22,19 +23,18 @@ import threading
 
 from harness import describe, dotnet, known, manifest, sources
 from harness.dotnet import RUN_TIMEOUT_SECS, Framework, Result
-from harness.manifest import ROOT, Library
+from harness.manifest import DEFAULT_PROFILE, PROFILES, ROOT, Library
 
 OUT = ROOT / "out"
 REPORT = ROOT / "reports" / "latest.json"
 # Large libraries take several gigabytes each.
 DEFAULT_JOBS = 4
-# What the options below are called in the report and in lists of known failures.
-PROFILE = "modern"
 
 ERROR = re.compile(r"(?m)^.*\berror\b.*$", re.IGNORECASE)
 
-COMMON_OPTIONS = ["/nologo", "/nostdlib+", "/unsafe+", "/langversion:preview"]
-LIBRARY_OPTIONS = [*COMMON_OPTIONS, "/target:library", "/optimize-", "/debug-", "/deterministic+", "/nullable:annotations"]
+# What a profile adds its own to.
+COMMON_OPTIONS = ["/nologo", "/nostdlib+", "/unsafe+"]
+LIBRARY_OPTIONS = [*COMMON_OPTIONS, "/target:library", "/debug-", "/deterministic+", "/nullable:annotations"]
 PROGRAM_OPTIONS = [*COMMON_OPTIONS, "/target:exe"]
 
 
@@ -65,15 +65,17 @@ def summary_of(result: Result, out: pathlib.Path) -> dict:
 
 
 class Run:
-    """One run of the corpus over one framework."""
+    """One run of the corpus over one framework, in one profile."""
 
-    def __init__(self, framework: Framework, compiler: list[str] | None):
+    def __init__(self, framework: Framework, profile: str, compiler: list[str] | None):
         self.framework = framework
+        self.profile = profile
         self.compiler = compiler
         self.references = framework.references()
-        self.folder = OUT / f"net{framework.major}"
+        self.folder = OUT / f"net{framework.major}" / profile
         self.verifier = self.folder / "verify" / "Verify.dll"
-        built = compile_to(framework.csc, self.verifier, PROGRAM_OPTIONS, self.references, [ROOT / "tools" / "Verify.cs"])
+        options = [*PROGRAM_OPTIONS, *PROFILES[DEFAULT_PROFILE]]
+        built = compile_to(framework.csc, self.verifier, options, self.references, [ROOT / "tools" / "Verify.cs"])
         if not self.verifier.exists():
             raise SystemExit(f"tools/Verify.cs did not compile:\n{built.text}")
         dotnet.write_runtime_config(self.verifier, framework)
@@ -84,11 +86,11 @@ class Run:
         files = sources.collect(library, self.framework, work)
         extra = [self.framework.sdk / name for name in library.sdk_references]
         defines = [*sources.symbols(self.framework.major), *library.defines]
-        options = [*LIBRARY_OPTIONS, f"/define:{';'.join(defines)}"]
+        options = [*LIBRARY_OPTIONS, *PROFILES[self.profile], f"/define:{';'.join(defines)}"]
         if library.nowarn:
             options.append(f"/nowarn:{','.join(library.nowarn)}")
 
-        row = {"framework": f"net{self.framework.major}", "profile": PROFILE, "library": library.name, "files": len(files)}
+        row = {"framework": f"net{self.framework.major}", "profile": self.profile, "library": library.name, "files": len(files)}
         sides = {"csc": self.framework.csc} | ({"compiler": self.compiler} if self.compiler else {})
         observed = {}
         for side, command in sides.items():
@@ -120,7 +122,8 @@ class Run:
         if library.program:
             name = pathlib.Path(library.program).stem
             program = assembly.parent / "program" / f"{name}Program.dll"
-            options = [*PROGRAM_OPTIONS, f"/define:{';'.join(sources.symbols(self.framework.major))}"]
+            defines = f"/define:{';'.join(sources.symbols(self.framework.major))}"
+            options = [*PROGRAM_OPTIONS, *PROFILES[self.profile], defines]
             built = compile_to(command, program, options, [*self.references, assembly], [ROOT / library.program])
             row["program"] = summary_of(built, program)
             if row["program"]["ok"]:
@@ -194,14 +197,14 @@ def run(arguments: argparse.Namespace, compiler: list[str] | None) -> int:
         raise SystemExit(f"No SDK and runtime of .NET {', '.join(missing)} installed; there is {', '.join(map(str, installed))}")
     libraries = manifest.load()
     chosen = manifest.select(libraries, arguments.only, arguments.all)
-    listed = known.load(arguments.known, libraries, (PROFILE,)) if arguments.known else set()
+    listed = known.load(arguments.known, libraries) if arguments.known else set()
 
-    rows = []
+    rows, skipped = [], []
     for major in majors:
         framework = installed[major]
-        print(f"\n.NET {framework.runtime.name}, csc of SDK {framework.sdk.name}")
+        print(f"\n.NET {framework.runtime.name}, csc of SDK {framework.sdk.name}, {arguments.profile} ({' '.join(PROFILES[arguments.profile])})")
         print("  Library                Files |      csc          " + ("|     compiler     |  verify | program" if compiler else ""))
-        over = Run(framework, compiler)
+        over = Run(framework, arguments.profile, compiler)
         printing = threading.Lock()
 
         def one(library: Library) -> dict:
@@ -210,19 +213,21 @@ def run(arguments: argparse.Namespace, compiler: list[str] | None) -> int:
                 print(show(row, compiler is not None, listed), flush=True)
             return row
 
-        built_for = [library for library in chosen if major not in library.skip_net]
+        reasons = {library.name: library.left_out(major, arguments.profile) for library in chosen}
         with concurrent.futures.ThreadPoolExecutor(arguments.jobs) as pool:
-            rows += pool.map(one, built_for)
-        for library in chosen:
-            if library not in built_for:
-                print(f"  {library.name:22s}     - | not for .NET {major}")
+            rows += pool.map(one, [library for library in chosen if not reasons[library.name]])
+        for name, reason in reasons.items():
+            if reason:
+                print(f"  {name:22s}     - | {reason}")
+                skipped.append({"framework": f"net{major}", "profile": arguments.profile, "library": name, "reason": reason})
 
     REPORT.parent.mkdir(exist_ok=True)
-    REPORT.write_text(json.dumps({"compiler": compiler, "results": rows}, indent=2) + "\n", encoding="utf-8")
-    return conclude(rows, listed)
+    report = {"compiler": compiler, "profile": arguments.profile, "results": rows, "skipped": skipped}
+    REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return conclude(rows, len(skipped), listed)
 
 
-def conclude(rows: list[dict], listed: set[known.Failure]) -> int:
+def conclude(rows: list[dict], skipped: int, listed: set[known.Failure]) -> int:
     """Says what failed and what the list of known failures has to do with it, and gives the exit code."""
     for row in rows:
         for side in ("csc", "compiler"):
@@ -243,7 +248,7 @@ def conclude(rows: list[dict], listed: set[known.Failure]) -> int:
     good = [row for row in rows if row["ok"]]
     forgiven = [row for row in rows if not row["ok"] and as_listed(row, listed)]
     print(f"\n{len(good)} of {len(rows)} passed" + (f", {len(forgiven)} failed as listed" if forgiven else "")
-          + f". Logs are in {OUT.name}/, the report in {REPORT.relative_to(ROOT)}")
+          + (f", {skipped} left out" if skipped else "") + f". Logs are in {OUT.name}/, the report in {REPORT.relative_to(ROOT)}")
     return 0 if len(good) + len(forgiven) == len(rows) else 1
 
 
@@ -259,6 +264,7 @@ def main() -> int:
     page.add_argument("--check", action="store_true", help="only see whether it is up to date")
     options = commands.add_parser("run", help="compile the libraries and compare")
     options.add_argument("--net", default="", help="major versions of .NET, such as 8,10 (every installed one)")
+    options.add_argument("--profile", choices=PROFILES, default=DEFAULT_PROFILE, help=f"how to compile them ({DEFAULT_PROFILE})")
     options.add_argument("--only", default="", help="names of libraries, separated by commas")
     options.add_argument("--all", action="store_true", help="the large libraries as well")
     options.add_argument("--jobs", type=int, default=DEFAULT_JOBS, help=f"libraries at a time ({DEFAULT_JOBS})")

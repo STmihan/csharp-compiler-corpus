@@ -48,7 +48,7 @@ primitive type.
 Overloads that differ in little: `params` arrays beside `params ReadOnlySpan`, generic ones, and
 priorities between them. Small, and quick to compile, so a good one to begin with.
 
-Not compiled for .NET 8.
+Not compiled for .NET 8. Left out of the profile `unity`: needs C# 13.
 
 ### Dapper
 
@@ -57,12 +57,16 @@ Not compiled for .NET 8.
 Iterators, `async` and `dynamic` in one file of 4300 lines, and a mapper that writes its own IL at run
 time. It needs what the regex generator of the SDK writes.
 
+Left out of the profile `unity`: needs C# 12.
+
 ### NodaTime
 
 [github.com/nodatime/nodatime](https://github.com/nodatime/nodatime)
 
 Structs that behave like numbers: more than 130 operators, interfaces implemented explicitly, `readonly`
 members. One operator taken for another gives a wrong date.
+
+Left out of the profile `unity`: needs C# 12.
 
 ### MoreLinq
 
@@ -71,13 +75,15 @@ members. One operator taken for another gives a wrong date.
 Iterators: 166 `yield`s, many in local functions so that arguments are checked first. A generated file of
 7300 lines wraps every operator, which makes for many overloads that take lambdas.
 
+Left out of the profile `unity`: needs C# 13.
+
 ### Polly
 
 [github.com/App-vNext/Polly](https://github.com/App-vNext/Polly)
 
 `async` over `ValueTask`, with state passed through generic parameters to lambdas that capture nothing.
 
-Not compiled for .NET 8.
+Not compiled for .NET 8. Left out of the profile `unity`: needs C# 13.
 
 ### Humanizer
 
@@ -86,11 +92,15 @@ Not compiled for .NET 8.
 Tables of words for dozens of languages, `switch` expressions and records. It is the one library with a
 source generator of its own, so it checks that the output of a generator compiles.
 
+Left out of the profile `unity`: needs C# 12.
+
 ### FluentValidation
 
 [github.com/FluentValidation/FluentValidation](https://github.com/FluentValidation/FluentValidation)
 
 Fluent generics: one chain of calls infers its type arguments from expression trees, step after step.
+
+Left out of the profile `unity`: needs C# 11.
 
 ### Markdig
 
@@ -99,7 +109,7 @@ Fluent generics: one chain of calls infers its type arguments from expression tr
 A fast parser: generic structs with interface constraints, spans, `stackalloc` and `goto`, and the `field`
 keyword of C# 14.
 
-Not compiled for .NET 8.
+Not compiled for .NET 8. Left out of the profile `unity`: needs C# 14.
 
 ### YamlDotNet
 
@@ -108,6 +118,8 @@ Not compiled for .NET 8.
 Plain object-oriented code: events, a wide class hierarchy, generic constraints, structs passed by `in`.
 It is here for being ordinary.
 
+Left out of the profile `unity`: needs C# 12.
+
 ### CsvHelper
 
 [github.com/JoshClose/CsvHelper](https://github.com/JoshClose/CsvHelper)
@@ -115,7 +127,7 @@ It is here for being ordinary.
 A parser that uses the newest there is: SIMD, `ref struct`s, spans and extension blocks, beside records
 that take part in `dynamic` binding.
 
-Not compiled for .NET 8.
+Not compiled for .NET 8. Left out of the profile `unity`: needs C# 13.
 
 ### Stateless
 
@@ -138,12 +150,16 @@ A parser and an interpreter whose `async` half is generated from the other. 250 
 Iterators, locks, buffers read through pointers, imports of native functions, and a translator of LINQ
 expressions to its own query language.
 
+Left out of the profile `unity`: needs C# 12.
+
 ### Bogus
 
 [github.com/bchavez/Bogus](https://github.com/bchavez/Bogus)
 
 Rules given as expression trees, and generated data from a fixed seed: a program that uses it prints the
 same text only if every step is the same.
+
+Left out of the profile `unity`: needs C# 12.
 
 ### BepuPhysics2
 
@@ -152,6 +168,8 @@ same text only if every step is the same.
 The hardest on structs: 8000 uses of vector types, 250 type parameters constrained to `unmanaged`, 2400
 `in` parameters, pointers, explicit layout and static abstract members. The simulation adds up small
 errors, so a wrong instruction changes the result.
+
+Left out of the profile `unity`: needs C# 12.
 
 ### LiteNetLib
 
@@ -166,6 +184,8 @@ packets read and written through pointers.
 
 Size: 2300 files and 468 000 lines, with tables in single files of 23 000 lines and a line of 23 000
 characters. Bit arithmetic throughout, where one wrong instruction gives another hash.
+
+Left out of the profile `unity`: needs C# 13.
 
 ### MathNet.Numerics
 
@@ -184,7 +204,7 @@ The hardest on type inference: higher kinds emulated with generics nested many d
 extension blocks and static abstract members. Most of it is one expression that has to infer everything,
 and a compiler that is not careful there takes minutes.
 
-Not compiled for .NET 8 and 9.
+Not compiled for .NET 8 and 9. Left out of the profile `unity`: needs C# 14.
 
 ### FastExpressionCompiler
 
@@ -193,11 +213,15 @@ Not compiled for .NET 8 and 9.
 Four files, one of them of 15 000 lines, that turn expression trees into IL with some 770 uses of
 `ILGenerator` and its opcodes. What they write at run time runs only if they were compiled right.
 
+Left out of the profile `unity`: needs C# 13.
+
 ### Constructions
 
 One interface implemented in several constructions by one type, such as `IStore<int, string>` and
 `IStore<string, string>`, and reached through type parameters. None of the others does this with indexers,
 properties, events and static abstract members at once.
+
+Left out of the profile `unity`: needs C# 11.
 
 ### Roslyn
 
@@ -206,4 +230,4 @@ properties, events and static abstract members at once.
 Everything else at once: 2200 files and 787 000 lines, a generated file of 39 000, 1300 property patterns,
 870 `switch` expressions, nullable structs, and local functions inside generic methods.
 
-Large: run only when it is named, or with `--all`. Not compiled for .NET 8 and 9.
+Large: run only when it is named, or with `--all`. Not compiled for .NET 8 and 9. Left out of the profile `unity`: needs C# 14.

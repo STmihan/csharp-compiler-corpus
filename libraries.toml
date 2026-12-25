@@ -13,6 +13,7 @@
 #   program          a program that uses it, whose output is compared
 #   implicit_usings  global usings its own build adds
 #   skip_net         versions of .NET whose own csc does not compile it
+#   skip_profile     profiles it is left out of, and why; the profiles are in harness/manifest.py
 #   large            left out of a run unless it is named or --all is given
 #
 # and a few things only some need, explained where they are used.
@@ -119,6 +120,7 @@ program = "programs/Serilog.cs"
 implicit_usings = ["System", "System.Collections.Generic", "System.IO", "System.Linq", "System.Threading", "System.Threading.Tasks"]
 # `OverloadResolutionPriority` came with .NET 9.
 skip_net = [8]
+skip_profile = { unity = "needs C# 13" }
 
 [[library]]
 name = "Dapper"
@@ -131,6 +133,7 @@ license_file = "License.txt"
 path = "libraries/Dapper"
 sources = ["Dapper"]
 regex_generator = true
+skip_profile = { unity = "needs C# 12" }
 
 [[library]]
 name = "NodaTime"
@@ -143,6 +146,7 @@ license_file = "LICENSE.txt"
 path = "libraries/nodatime"
 sources = ["src/NodaTime"]
 program = "programs/NodaTime.cs"
+skip_profile = { unity = "needs C# 12" }
 
 [[library]]
 name = "MoreLinq"
@@ -156,6 +160,7 @@ path = "libraries/MoreLINQ"
 sources = ["MoreLinq"]
 defines = ["MORELINQ", "DYNAMIC_CODE_FALLBACK"]
 program = "programs/MoreLinq.cs"
+skip_profile = { unity = "needs C# 13" }
 
 [[library]]
 name = "Polly"
@@ -173,6 +178,7 @@ implicit_usings = [
 ]
 # `DebuggerDisableUserUnhandledExceptions` came with .NET 9.
 skip_net = [8]
+skip_profile = { unity = "needs C# 13" }
 
 [[library]]
 name = "Humanizer"
@@ -197,6 +203,7 @@ generator_sources = [
     "src/Humanizer/Localisation/GrammaticalNumber/CardinalPluralRuleMetadata.cs",
 ]
 additional_files = "src/Humanizer/Locales/*.yml"
+skip_profile = { unity = "needs C# 12" }
 
 [[library]]
 name = "FluentValidation"
@@ -211,6 +218,7 @@ program = "programs/FluentValidation.cs"
 regex_generator = true
 # What Zomp.SyncMethodGenerator would write is derived by the harness.
 sync_methods = true
+skip_profile = { unity = "needs C# 11" }
 
 [[library]]
 name = "Markdig"
@@ -225,6 +233,7 @@ sources = ["src/Markdig"]
 program = "programs/Markdig.cs"
 # `field` came with C# 14, and the SDK of .NET 9 has it as a preview.
 skip_net = [8]
+skip_profile = { unity = "needs C# 14" }
 
 [[library]]
 name = "YamlDotNet"
@@ -237,6 +246,7 @@ license_file = "LICENSE.txt"
 path = "libraries/YamlDotNet"
 sources = ["YamlDotNet"]
 program = "programs/YamlDotNet.cs"
+skip_profile = { unity = "needs C# 12" }
 
 [[library]]
 name = "CsvHelper"
@@ -251,6 +261,7 @@ sources = ["src/CsvHelper"]
 program = "programs/CsvHelper.cs"
 # Extension blocks, in its polyfills, came with C# 14; the SDK of .NET 9 has them as a preview.
 skip_net = [8]
+skip_profile = { unity = "needs C# 13" }
 
 [[library]]
 name = "Stateless"
@@ -291,6 +302,7 @@ sources = ["LiteDB"]
 exclude = ["*.NetStd.cs"]
 defines = ["HAVE_SHA1_MANAGED", "HAVE_APP_DOMAIN", "HAVE_PROCESS", "HAVE_ENVIRONMENT"]
 program = "programs/LiteDB.cs"
+skip_profile = { unity = "needs C# 12" }
 
 [[library]]
 name = "Bogus"
@@ -303,6 +315,7 @@ license_file = "LICENSE"
 path = "libraries/Bogus"
 sources = ["Source/Bogus"]
 program = "programs/Bogus.cs"
+skip_profile = { unity = "needs C# 12" }
 
 [[library]]
 name = "BepuPhysics2"
@@ -318,6 +331,7 @@ sources = ["BepuUtilities", "BepuPhysics"]
 # Its two projects are compiled as one, and each has `[module: SkipLocalsInit]` where not DEBUG.
 defines = ["DEBUG"]
 program = "programs/BepuPhysics2.cs"
+skip_profile = { unity = "needs C# 12" }
 
 [[library]]
 name = "LiteNetLib"
@@ -343,6 +357,7 @@ license_file = "LICENSE.md"
 path = "libraries/bc-csharp"
 sources = ["crypto/src"]
 program = "programs/BouncyCastle.cs"
+skip_profile = { unity = "needs C# 13" }
 
 [[library]]
 name = "MathNet.Numerics"
@@ -374,6 +389,7 @@ defines = ["CONTRACTS_FULL"]
 program = "programs/LanguageExt.cs"
 # Extension blocks came with C# 14.
 skip_net = [8, 9]
+skip_profile = { unity = "needs C# 14" }
 
 [[library]]
 name = "FastExpressionCompiler"
@@ -386,6 +402,7 @@ license_file = "LICENSE"
 path = "libraries/FastExpressionCompiler"
 sources = ["src/FastExpressionCompiler"]
 program = "programs/FastExpressionCompiler.cs"
+skip_profile = { unity = "needs C# 13" }
 
 [[library]]
 name = "Constructions"
@@ -399,6 +416,7 @@ license_file = "LICENSE"
 path = "own/Constructions"
 sources = ["."]
 program = "programs/Constructions.cs"
+skip_profile = { unity = "needs C# 11" }
 
 [[library]]
 name = "Roslyn"
@@ -428,3 +446,4 @@ resources = [
 ]
 # It uses the C# of .NET 10, and an assembly that SDK is the first to have.
 skip_net = [8, 9]
+skip_profile = { unity = "needs C# 14" }
