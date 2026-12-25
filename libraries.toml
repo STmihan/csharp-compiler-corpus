@@ -8,7 +8,7 @@
 #   license_file     where in its repository the text is
 #   path             where it is: a submodule in libraries/, or a folder in own/
 #   sources          folders whose *.cs are compiled, relative to `path`
-#   exclude          file name patterns left out of them
+#   exclude          file name patterns left out of them, and folders, relative to `path`, with a `/` at the end
 #   defines          symbols of its own; the ones of the framework are added
 #   program          a program that uses it, whose output is compared
 #   implicit_usings  global usings its own build adds
@@ -403,6 +403,71 @@ path = "libraries/FastExpressionCompiler"
 sources = ["src/FastExpressionCompiler"]
 program = "programs/FastExpressionCompiler.cs"
 skip_profile = { unity = "needs C# 13" }
+
+[[library]]
+name = "UniTask"
+about = "async for Unity"
+why = """
+Tasks that are structs, with builders, awaiters and state machines of its own for `async`, kept in pools
+and handed on by `ref`. `WhenAll` and `WhenAny` are generated for up to fifteen type parameters, and every
+operator of its LINQ is written out by hand."""
+license = "MIT"
+license_file = "LICENSE"
+path = "libraries/UniTask"
+# The files of src/UniTask.NetCore/UniTask.NetCore.csproj, which leaves out what needs the engine.
+sources = ["src/UniTask.NetCore/NetCore", "src/UniTask/Assets/Plugins/UniTask/Runtime"]
+exclude = [
+    "src/UniTask/Assets/Plugins/UniTask/Runtime/Triggers/",
+    "src/UniTask/Assets/Plugins/UniTask/Runtime/Linq/UnityExtensions/",
+    "Runtime/Internal/UnityEqualityComparer.cs",
+    "Runtime/Internal/DiagnosticsExtensions.cs",
+    "Runtime/Internal/PlayerLoopRunner.cs",
+    "Runtime/Internal/ContinuationQueue.cs",
+    "Runtime/Internal/UnityWebRequestExtensions.cs",
+    "Runtime/UniTaskSynchronizationContext.cs",
+    "Runtime/CancellationTokenSourceExtensions.cs",
+    "Runtime/EnumeratorAsyncExtensions.cs",
+    "Runtime/TimeoutController.cs",
+    "Runtime/PlayerLoopHelper.cs",
+    "Runtime/PlayerLoopTimer.cs",
+    "Runtime/UniTask.Delay.cs",
+    "Runtime/UniTask.Run.cs",
+    "Runtime/UniTask.Bridge.cs",
+    "Runtime/UniTask.WaitUntil.cs",
+    "Runtime/UnityAsyncExtensions.*",
+    "Runtime/UnityBindingExtensions.cs",
+    "Runtime/_InternalVisibleTo.cs",
+]
+defines = ["UNITASK_NETCORE"]
+program = "programs/UniTask.cs"
+
+[[library]]
+name = "Morpeh"
+about = "an entity component system for Unity"
+why = """
+Structs that are only ever reached by reference: `ref` returns out of arrays that are pinned and read
+through pointers, and enumerators that are structs. Some 290 methods are marked to be inlined."""
+license = "MIT"
+license_file = "LICENSE.md"
+path = "libraries/morpeh"
+# What Scellecs.Morpeh.csproj leaves out.
+sources = ["Scellecs.Morpeh"]
+exclude = ["Scellecs.Morpeh/Unity/", "Scellecs.Morpeh/Packages/"]
+program = "programs/Morpeh.cs"
+
+[[library]]
+name = "VContainer"
+about = "dependency injection for Unity"
+why = """
+Reflection over the constructors, fields and properties of what it makes, so the metadata a compiler writes
+for a program decides what the program does."""
+license = "MIT"
+license_file = "LICENSE"
+path = "libraries/VContainer"
+# What VContainer.Standalone.csproj leaves out.
+sources = ["VContainer/Assets/VContainer/Runtime"]
+exclude = ["VContainer/Assets/VContainer/Runtime/Unity/"]
+program = "programs/VContainer.cs"
 
 [[library]]
 name = "Constructions"

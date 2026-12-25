@@ -28,6 +28,9 @@ library's main one; its file also names what a library borrowed under others.
 | [MathNet.Numerics](#mathnetnumerics) | linear algebra and statistics | [MIT](https://github.com/mathnet/mathnet-numerics/blob/84e9432bc1e8a6b2ae7acd32cda4175abeaeaed1/LICENSE.md) | [`84e9432`](https://github.com/mathnet/mathnet-numerics/tree/84e9432bc1e8a6b2ae7acd32cda4175abeaeaed1) |
 | [LanguageExt.Core](#languageextcore) | functional programming | [MIT](https://github.com/louthy/language-ext/blob/54d27a2d76cf3f14b964ce1ab421ae80a080bb7a/LICENSE.md) | [`54d27a2`](https://github.com/louthy/language-ext/tree/54d27a2d76cf3f14b964ce1ab421ae80a080bb7a) |
 | [FastExpressionCompiler](#fastexpressioncompiler) | expression trees compiled to IL | [MIT](https://github.com/dadhi/FastExpressionCompiler/blob/da14580f10fd19ae2361a8e91cfad4b2dfec182a/LICENSE) | [`da14580`](https://github.com/dadhi/FastExpressionCompiler/tree/da14580f10fd19ae2361a8e91cfad4b2dfec182a) |
+| [UniTask](#unitask) | async for Unity | [MIT](https://github.com/Cysharp/UniTask/blob/bb18bb4a2cf4ecd48514823b6a9b29a1574e9b72/LICENSE) | [`bb18bb4`](https://github.com/Cysharp/UniTask/tree/bb18bb4a2cf4ecd48514823b6a9b29a1574e9b72) |
+| [Morpeh](#morpeh) | an entity component system for Unity | [MIT](https://github.com/scellecs/morpeh/blob/7bcaf7845e667e9aec397ad97911ba2c5a28a296/LICENSE.md) | [`7bcaf78`](https://github.com/scellecs/morpeh/tree/7bcaf7845e667e9aec397ad97911ba2c5a28a296) |
+| [VContainer](#vcontainer) | dependency injection for Unity | [MIT](https://github.com/hadashiA/VContainer/blob/71932d27fe56dc16dafa4b1edcde7e9dcace7955/LICENSE) | [`71932d2`](https://github.com/hadashiA/VContainer/tree/71932d27fe56dc16dafa4b1edcde7e9dcace7955) |
 | [Constructions](#constructions) | written for this corpus | [MIT](LICENSE) | [here](own/Constructions) |
 | [Roslyn](#roslyn) | the C# compiler itself | [MIT](https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/License.txt) | [`3d56c95`](https://github.com/dotnet/roslyn/tree/3d56c95bad984d562e02812340f7f0b9c7d11723) |
 
@@ -214,6 +217,28 @@ Four files, one of them of 15 000 lines, that turn expression trees into IL with
 `ILGenerator` and its opcodes. What they write at run time runs only if they were compiled right.
 
 Left out of the profile `unity`: needs C# 13.
+
+### UniTask
+
+[github.com/Cysharp/UniTask](https://github.com/Cysharp/UniTask)
+
+Tasks that are structs, with builders, awaiters and state machines of its own for `async`, kept in pools
+and handed on by `ref`. `WhenAll` and `WhenAny` are generated for up to fifteen type parameters, and every
+operator of its LINQ is written out by hand.
+
+### Morpeh
+
+[github.com/scellecs/morpeh](https://github.com/scellecs/morpeh)
+
+Structs that are only ever reached by reference: `ref` returns out of arrays that are pinned and read
+through pointers, and enumerators that are structs. Some 290 methods are marked to be inlined.
+
+### VContainer
+
+[github.com/hadashiA/VContainer](https://github.com/hadashiA/VContainer)
+
+Reflection over the constructors, fields and properties of what it makes, so the metadata a compiler writes
+for a program decides what the program does.
 
 ### Constructions
 

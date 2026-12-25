@@ -1,6 +1,6 @@
 # C# compiler corpus
 
-Real C# to test a C# compiler with: 22 open-source projects, Roslyn among them, and one written for what
+Real C# to test a C# compiler with: 25 open-source projects, Roslyn among them, and one written for what
 the others do not have. Each is compiled with the compiler under test and with `csc`, and the two results
 are compared by what they do.
 
@@ -24,7 +24,8 @@ python corpus.py run     # checks the corpus itself, with csc alone
 ```
 
 The projects are Git submodules, each at a commit that is known to work. `setup.py` fetches only the
-folders the corpus reads. `git submodule update --init` gets them whole.
+folders the corpus reads. `git submodule update --init` gets them whole; on Windows some paths in them need
+`git config --global core.longpaths true`.
 
 ## Testing a compiler
 
@@ -88,7 +89,7 @@ profile, the library and the check, which is `compile`, `verify` or `program`.
 ```
 # A comment, to the end of the line.
 net10 modern LiteNetLib verify
-net10 unity Scriban program
+net10 unity UniTask program
 ```
 
 A failure that is not on the list fails the run. One that is on it is marked with `~` and does not. When a

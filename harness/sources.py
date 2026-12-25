@@ -36,7 +36,7 @@ def collect(library: Library, framework: Framework, work: pathlib.Path) -> list[
         found = [
             path for path in sorted((library.directory / folder).rglob("*.cs"))
             if not BUILD_FOLDERS & set(path.relative_to(library.directory).parts)
-            and not any(path.match(pattern) for pattern in library.exclude)
+            and not any(is_excluded(path, library.directory, pattern) for pattern in library.exclude)
         ]
         if not found:
             raise SystemExit(f"{library.name}: nothing in {library.path}/{folder}. Run: python setup.py")
@@ -54,6 +54,11 @@ def collect(library: Library, framework: Framework, work: pathlib.Path) -> list[
     if library.regex_generator or library.generator_sources:
         files += run_generators(library, framework, files, generated)
     return files
+
+
+def is_excluded(path: pathlib.Path, root: pathlib.Path, pattern: str) -> bool:
+    """Whether a file is in the folder of the library a pattern names, `Some/Folder/`, or is called as it says."""
+    return path.is_relative_to(root / pattern) if pattern.endswith("/") else path.match(pattern)
 
 
 def write_usings(path: pathlib.Path, names: tuple[str, ...]) -> pathlib.Path:
