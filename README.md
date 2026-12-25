@@ -41,7 +41,8 @@ and then the files. The compiler has to write the assembly to `/out`, name it af
 with 0. Lines of output that say `error` are counted.
 
 A compiler with a command line of its own needs an adapter. [`adapters/rustlyn.py`](adapters/rustlyn.py)
-is one, for [Rustlyn](https://github.com/stasiandr/rustlyn).
+is one, for [Rustlyn](https://github.com/stasiandr/rustlyn). An adapter should end with an error on an
+option it does not know: one that it drops without a word makes the comparison worth less than it looks.
 
 ```
 .NET 10.0.15, csc of SDK 10.0.402
