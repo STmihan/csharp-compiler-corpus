@@ -41,7 +41,8 @@ and then the files. The compiler has to write the assembly to `/out`, name it af
 with 0. Lines of output that say `error` are counted.
 
 A compiler with a command line of its own needs an adapter. [`adapters/rustlyn.py`](adapters/rustlyn.py)
-is one, for [Rustlyn](https://github.com/stasiandr/rustlyn).
+is one, for [Rustlyn](https://github.com/stasiandr/rustlyn). An adapter should end with an error on an
+option it does not know: one that it drops without a word makes the comparison worth less than it looks.
 
 ```
 .NET 10.0.15, csc of SDK 10.0.402
@@ -56,11 +57,28 @@ is one, for [Rustlyn](https://github.com/stasiandr/rustlyn).
 | `--only A,B` | some libraries; `python corpus.py list` names them |
 | `--all` | the large ones as well, which is Roslyn |
 | `--jobs 4` | libraries at a time |
+| `--known FILE` | the failures that are known of the compiler |
 | `--dotnet DIR` | where .NET is, instead of `DOTNET_ROOT` or the one on the path |
 
-The exit code is 0 when everything passed. `reports/latest.json` has the results, and
-`out/net10/Serilog/` what they came from, in `csc/` and in `compiler/`: the response file, the log, the
+The exit code is 0 when everything passed, or failed only as known. `reports/latest.json` has the results,
+and `out/net10/Serilog/` what they came from, in `csc/` and in `compiler/`: the response file, the log, the
 assembly, `verify.txt`, and the program with its output.
+
+### Known failures
+
+A compiler that does not pass everything yet can keep a list of what it fails, and give it with `--known`.
+The list belongs to the compiler, so there is none here. It has one failure a line: the framework, the
+profile, the library and the check, which is `compile`, `verify` or `program`. The profile is how the
+libraries are compiled, and `modern` is the only one.
+
+```
+# A comment, to the end of the line.
+net10 modern LiteNetLib verify
+```
+
+A failure that is not on the list fails the run. One that is on it is marked with `~` and does not. When a
+check on the list passes, the run says to take it off; it does not fail for that. A check that could not be
+made, because the library did not compile, counts as neither. What `csc` itself fails cannot be listed.
 
 ## What is in it
 
