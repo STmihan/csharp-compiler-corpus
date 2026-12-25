@@ -20,7 +20,7 @@ import shutil
 import sys
 import threading
 
-from harness import describe, dotnet, manifest, sources
+from harness import describe, dotnet, known, manifest, sources
 from harness.dotnet import RUN_TIMEOUT_SECS, Framework, Result
 from harness.manifest import ROOT, Library
 
@@ -28,6 +28,8 @@ OUT = ROOT / "out"
 REPORT = ROOT / "reports" / "latest.json"
 # Large libraries take several gigabytes each.
 DEFAULT_JOBS = 4
+# What the options below are called in the report and in lists of known failures.
+PROFILE = "modern"
 
 ERROR = re.compile(r"(?m)^.*\berror\b.*$", re.IGNORECASE)
 
@@ -86,7 +88,7 @@ class Run:
         if library.nowarn:
             options.append(f"/nowarn:{','.join(library.nowarn)}")
 
-        row = {"framework": f"net{self.framework.major}", "library": library.name, "files": len(files)}
+        row = {"framework": f"net{self.framework.major}", "profile": PROFILE, "library": library.name, "files": len(files)}
         sides = {"csc": self.framework.csc} | ({"compiler": self.compiler} if self.compiler else {})
         observed = {}
         for side, command in sides.items():
@@ -100,9 +102,8 @@ class Run:
         if self.compiler:
             for what in ("verify", "program"):
                 row[what] = compare(what, observed)
-        row["ok"] = all(row[side]["ok"] for side in sides) and all(
-            row.get(what, "same") in ("same", "none") for what in ("verify", "program")
-        )
+        row["passed"], row["failed"] = checks_of(row) if self.compiler else ([], [])
+        row["ok"] = side_ok(row["csc"]) and not row["failed"]
         return row
 
     def observe(self, library: Library, command: list[str], assembly: pathlib.Path, row: dict) -> dict[str, str]:
@@ -129,8 +130,8 @@ class Run:
                 ran = self.execute(program)
                 (program.parent / "output.txt").write_text(ran.text, encoding="utf-8")
                 found["program"] = f"exit code {ran.code}\n{ran.out}"
-                row["program"]["ok"] = ran.code == 0
-            row["ok"] = row["ok"] and row["program"]["ok"]
+                if ran.code != 0:
+                    row["program"] |= {"ok": False, "first_error": f"the program ended with {ran.code}"}
         return found
 
     def execute(self, assembly: pathlib.Path, *arguments: str) -> Result:
@@ -147,13 +148,41 @@ def compare(what: str, observed: dict[str, dict[str, str]]) -> str:
     return "same" if expected == actual else "differs"
 
 
-def show(row: dict, has_compiler: bool) -> str:
+def side_ok(side: dict) -> bool:
+    """Whether a compiler compiled the library, and the program if there is one, and the program ran."""
+    return side["ok"] and side.get("program", side)["ok"]
+
+
+def checks_of(row: dict) -> tuple[list[str], list[str]]:
+    """The checks the compiler under test passed, and the ones it failed. One that could not be made,
+    because either compiler had nothing to show, is in neither."""
+    side = row["compiler"]
+    results = {"compile": side["ok"]}
+    if side["ok"]:
+        results |= {what: row[what] in ("same", "none") for what in ("verify", "program") if row[what] != "-"}
+        if not side_ok(side):
+            results["program"] = False
+    return [check for check, good in results.items() if good], [check for check, good in results.items() if not good]
+
+
+def entries_of(row: dict, which: str) -> set[known.Failure]:
+    """What `failed` in a row, or what `passed`, as the list of known failures names it."""
+    return {(row["framework"], row["profile"], row["library"], check) for check in row[which]}
+
+
+def as_listed(row: dict, listed: set[known.Failure]) -> bool:
+    """Whether nothing failed in a row but what is known to. There is no such list for `csc`."""
+    return side_ok(row["csc"]) and entries_of(row, "failed") <= listed
+
+
+def show(row: dict, has_compiler: bool, listed: set[known.Failure]) -> str:
     def side(name: str) -> str:
         result = row[name]
-        state = "ok" if result["ok"] else f"{result['errors']} err" if result["errors"] else "FAIL"
+        state = "ok" if side_ok(result) else f"{result['errors']} err" if result["errors"] else "FAIL"
         return f"{state:>8s} {result['seconds']:6.1f}s"
 
-    line = f"{'  ' if row['ok'] else '! '}{row['library']:22s} {row['files']:5d} | {side('csc')}"
+    mark = "  " if row["ok"] else "~ " if as_listed(row, listed) else "! "
+    line = f"{mark}{row['library']:22s} {row['files']:5d} | {side('csc')}"
     return line + (f" | {side('compiler')} | {row['verify']:>7s} | {row['program']:>7s}" if has_compiler else "")
 
 
@@ -163,7 +192,9 @@ def run(arguments: argparse.Namespace, compiler: list[str] | None) -> int:
     missing = [str(major) for major in majors if major not in installed]
     if missing or not majors:
         raise SystemExit(f"No SDK and runtime of .NET {', '.join(missing)} installed; there is {', '.join(map(str, installed))}")
-    chosen = manifest.select(manifest.load(), arguments.only, arguments.all)
+    libraries = manifest.load()
+    chosen = manifest.select(libraries, arguments.only, arguments.all)
+    listed = known.load(arguments.known, libraries, (PROFILE,)) if arguments.known else set()
 
     rows = []
     for major in majors:
@@ -176,7 +207,7 @@ def run(arguments: argparse.Namespace, compiler: list[str] | None) -> int:
         def one(library: Library) -> dict:
             row = over.library(library)
             with printing:
-                print(show(row, compiler is not None), flush=True)
+                print(show(row, compiler is not None, listed), flush=True)
             return row
 
         built_for = [library for library in chosen if major not in library.skip_net]
@@ -186,17 +217,34 @@ def run(arguments: argparse.Namespace, compiler: list[str] | None) -> int:
             if library not in built_for:
                 print(f"  {library.name:22s}     - | not for .NET {major}")
 
-    failed = [row for row in rows if not row["ok"]]
-    for row in failed:
+    REPORT.parent.mkdir(exist_ok=True)
+    REPORT.write_text(json.dumps({"compiler": compiler, "results": rows}, indent=2) + "\n", encoding="utf-8")
+    return conclude(rows, listed)
+
+
+def conclude(rows: list[dict], listed: set[known.Failure]) -> int:
+    """Says what failed and what the list of known failures has to do with it, and gives the exit code."""
+    for row in rows:
         for side in ("csc", "compiler"):
             result = row.get(side, {})
             for part in (result, result.get("program", {})):
                 if part.get("first_error"):
                     print(f"\n{row['framework']} {row['library']}, {side}: {part['first_error']}")
-    REPORT.parent.mkdir(exist_ok=True)
-    REPORT.write_text(json.dumps({"compiler": compiler, "results": rows}, indent=2) + "\n", encoding="utf-8")
-    print(f"\n{len(rows) - len(failed)} of {len(rows)} passed. Logs are in {OUT.name}/, the report in {REPORT.relative_to(ROOT)}")
-    return 1 if failed else 0
+
+    failures = set().union(*(entries_of(row, "failed") for row in rows))
+    passed = set().union(*(entries_of(row, "passed") for row in rows))
+    new = failures - listed
+    if new:
+        print("\nFailed:" + "".join(f"\n  {' '.join(failure)}" for failure in sorted(new)))
+    if listed & passed:
+        print("\nThese pass now; take them off the list of known failures:"
+              + "".join(f"\n  {' '.join(failure)}" for failure in sorted(listed & passed)))
+
+    good = [row for row in rows if row["ok"]]
+    forgiven = [row for row in rows if not row["ok"] and as_listed(row, listed)]
+    print(f"\n{len(good)} of {len(rows)} passed" + (f", {len(forgiven)} failed as listed" if forgiven else "")
+          + f". Logs are in {OUT.name}/, the report in {REPORT.relative_to(ROOT)}")
+    return 0 if len(good) + len(forgiven) == len(rows) else 1
 
 
 def main() -> int:
@@ -214,6 +262,7 @@ def main() -> int:
     options.add_argument("--only", default="", help="names of libraries, separated by commas")
     options.add_argument("--all", action="store_true", help="the large libraries as well")
     options.add_argument("--jobs", type=int, default=DEFAULT_JOBS, help=f"libraries at a time ({DEFAULT_JOBS})")
+    options.add_argument("--known", type=pathlib.Path, metavar="FILE", help="the failures known of COMPILER, see README.md")
     options.add_argument("--dotnet", type=pathlib.Path, help="the folder of .NET (DOTNET_ROOT, or the one on the path)")
     arguments = parser.parse_args(own)
     if arguments.command == "list":
@@ -223,6 +272,8 @@ def main() -> int:
     if arguments.command == "describe":
         libraries = manifest.load()
         return describe.check(libraries) if arguments.check else describe.write(libraries)
+    if arguments.known and not compiler:
+        parser.error("--known is about a compiler under test; name one after --")
     return run(arguments, compiler)
 
 
