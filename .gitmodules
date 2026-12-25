@@ -54,6 +54,10 @@
 	path = libraries/MoreLINQ
 	url = https://github.com/morelinq/MoreLINQ.git
 	shallow = true
+[submodule "libraries/morpeh"]
+	path = libraries/morpeh
+	url = https://github.com/scellecs/morpeh.git
+	shallow = true
 [submodule "libraries/Newtonsoft.Json"]
 	path = libraries/Newtonsoft.Json
 	url = https://github.com/JamesNK/Newtonsoft.Json.git
@@ -81,6 +85,14 @@
 [submodule "libraries/stateless"]
 	path = libraries/stateless
 	url = https://github.com/dotnet-state-machine/stateless.git
+	shallow = true
+[submodule "libraries/UniTask"]
+	path = libraries/UniTask
+	url = https://github.com/Cysharp/UniTask.git
+	shallow = true
+[submodule "libraries/VContainer"]
+	path = libraries/VContainer
+	url = https://github.com/hadashiA/VContainer.git
 	shallow = true
 [submodule "libraries/YamlDotNet"]
 	path = libraries/YamlDotNet
