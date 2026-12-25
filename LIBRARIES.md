@@ -2,7 +2,7 @@
 
 # The libraries
 
-Each is a submodule at the commit named here, except the one written for this corpus. The license is the
+Each is a submodule at the commit named here, except the ones written for this corpus. The license is the
 library's main one; its file also names what a library borrowed under others.
 
 | Library | What it is | License | Commit |
@@ -32,6 +32,7 @@ library's main one; its file also names what a library borrowed under others.
 | [Morpeh](#morpeh) | an entity component system for Unity | [MIT](https://github.com/scellecs/morpeh/blob/7bcaf7845e667e9aec397ad97911ba2c5a28a296/LICENSE.md) | [`7bcaf78`](https://github.com/scellecs/morpeh/tree/7bcaf7845e667e9aec397ad97911ba2c5a28a296) |
 | [VContainer](#vcontainer) | dependency injection for Unity | [MIT](https://github.com/hadashiA/VContainer/blob/71932d27fe56dc16dafa4b1edcde7e9dcace7955/LICENSE) | [`71932d2`](https://github.com/hadashiA/VContainer/tree/71932d27fe56dc16dafa4b1edcde7e9dcace7955) |
 | [Constructions](#constructions) | written for this corpus | [MIT](LICENSE) | [here](own/Constructions) |
+| [UnityConstructions](#unityconstructions) | written for this corpus | [MIT](LICENSE) | [here](own/UnityConstructions) |
 | [Roslyn](#roslyn) | the C# compiler itself | [MIT](https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/License.txt) | [`3d56c95`](https://github.com/dotnet/roslyn/tree/3d56c95bad984d562e02812340f7f0b9c7d11723) |
 
 ## Why each is here
@@ -247,6 +248,15 @@ One interface implemented in several constructions by one type, such as `IStore<
 properties, events and static abstract members at once.
 
 Left out of the profile `unity`: needs C# 11.
+
+### UnityConstructions
+
+What C# looks like in a Unity project: `==` and `bool` of objects that can be destroyed, beside `?.` and
+`??` that do not ask them; coroutines; fields found by reflection, in their order; structs changed through
+references; masks and vectors that rely on conversions; unmanaged memory; delegates of `UnityAction`. It is
+compiled against a small stand-in for UnityEngine, which is written for it.
+
+Left out of the profile `modern`: it is about C# 9. Left out of the profile `release`: it is about C# 9.
 
 ### Roslyn
 

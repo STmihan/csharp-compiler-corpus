@@ -85,6 +85,7 @@ class Run:
         work.mkdir(parents=True, exist_ok=True)
         files = sources.collect(library, self.framework, work)
         extra = [self.framework.sdk / name for name in library.sdk_references]
+        extra += [self.dependency(library, work, **dependency) for dependency in library.dependencies]
         defines = [*sources.symbols(self.framework.major), *library.defines]
         options = [*LIBRARY_OPTIONS, *PROFILES[self.profile], f"/define:{';'.join(defines)}"]
         if library.nowarn:
@@ -100,7 +101,7 @@ class Run:
             if row[side]["ok"]:
                 for path in extra:
                     shutil.copy2(path, assembly.parent)
-                observed[side] = self.observe(library, command, assembly, row[side])
+                observed[side] = self.observe(library, command, assembly, extra, row[side])
         if self.compiler:
             for what in ("verify", "program"):
                 row[what] = compare(what, observed)
@@ -108,7 +109,18 @@ class Run:
         row["ok"] = side_ok(row["csc"]) and not row["failed"]
         return row
 
-    def observe(self, library: Library, command: list[str], assembly: pathlib.Path, row: dict) -> dict[str, str]:
+    def dependency(self, library: Library, work: pathlib.Path, name: str, path: str) -> pathlib.Path:
+        """An assembly the library refers to. It is not under test, so `csc` compiles it for both."""
+        built = work / "dependencies" / name / f"{name}.dll"
+        files = sorted((ROOT / path).rglob("*.cs"))
+        result = compile_to(self.framework.csc, built, [*LIBRARY_OPTIONS, *PROFILES[self.profile]], self.references, files)
+        if not built.exists():
+            raise SystemExit(f"{library.name}: {path} did not compile:\n{result.text[:2000]}")
+        return built
+
+    def observe(
+        self, library: Library, command: list[str], assembly: pathlib.Path, extra: list[pathlib.Path], row: dict,
+    ) -> dict[str, str]:
         """What can be seen of a compiled library from outside: what the runtime makes of it, and what
         a program that uses it prints. The program is compiled by the same compiler."""
         verified = self.execute(self.verifier, str(assembly))
@@ -124,7 +136,7 @@ class Run:
             program = assembly.parent / "program" / f"{name}Program.dll"
             defines = f"/define:{';'.join(sources.symbols(self.framework.major))}"
             options = [*PROGRAM_OPTIONS, *PROFILES[self.profile], defines]
-            built = compile_to(command, program, options, [*self.references, assembly], [ROOT / library.program])
+            built = compile_to(command, program, options, [*self.references, *extra, assembly], [ROOT / library.program])
             row["program"] = summary_of(built, program)
             if row["program"]["ok"]:
                 for path in assembly.parent.glob("*.dll"):

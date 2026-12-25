@@ -1,6 +1,6 @@
 # C# compiler corpus
 
-Real C# to test a C# compiler with: 25 open-source projects, Roslyn among them, and one written for what
+Real C# to test a C# compiler with: 25 open-source projects, Roslyn among them, and two written for what
 the others do not have. Each is compiled with the compiler under test and with `csc`, and the two results
 are compared by what they do.
 

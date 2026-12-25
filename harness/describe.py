@@ -15,7 +15,7 @@ HEADER = f"""\
 
 # The libraries
 
-Each is a submodule at the commit named here, except the one written for this corpus. The license is the
+Each is a submodule at the commit named here, except the ones written for this corpus. The license is the
 library's main one; its file also names what a library borrowed under others.
 
 | Library | What it is | License | Commit |

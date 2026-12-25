@@ -47,6 +47,8 @@ class Library:
     # `.resx` files, and the class to write for the strings of each.
     resources: tuple[dict[str, str], ...] = ()
     sdk_references: tuple[str, ...] = ()
+    # Assemblies `csc` builds before it, whatever is under test: the name of each, and its folder.
+    dependencies: tuple[dict[str, str], ...] = ()
 
     @property
     def directory(self) -> pathlib.Path:

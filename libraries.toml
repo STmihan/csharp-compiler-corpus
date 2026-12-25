@@ -14,6 +14,7 @@
 #   implicit_usings  global usings its own build adds
 #   skip_net         versions of .NET whose own csc does not compile it
 #   skip_profile     profiles it is left out of, and why; the profiles are in harness/manifest.py
+#   dependencies     assemblies it refers to, each a `name` and a `path` in own/; csc compiles them, whatever is tested
 #   large            left out of a run unless it is named or --all is given
 #
 # and a few things only some need, explained where they are used.
@@ -482,6 +483,22 @@ path = "own/Constructions"
 sources = ["."]
 program = "programs/Constructions.cs"
 skip_profile = { unity = "needs C# 11" }
+
+[[library]]
+name = "UnityConstructions"
+about = "written for this corpus"
+why = """
+What C# looks like in a Unity project: `==` and `bool` of objects that can be destroyed, beside `?.` and
+`??` that do not ask them; coroutines; fields found by reflection, in their order; structs changed through
+references; masks and vectors that rely on conversions; unmanaged memory; delegates of `UnityAction`. It is
+compiled against a small stand-in for UnityEngine, which is written for it."""
+license = "MIT"
+license_file = "LICENSE"
+path = "own/UnityConstructions"
+sources = ["."]
+dependencies = [{ name = "UnityEngineStub", path = "own/UnityEngineStub" }]
+program = "programs/UnityConstructions.cs"
+skip_profile = { modern = "it is about C# 9", release = "it is about C# 9" }
 
 [[library]]
 name = "Roslyn"
