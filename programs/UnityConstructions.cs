@@ -45,7 +45,7 @@ static class Program
         mask |= player.ground;
         Print("values", Values.Layers(player.gameObject), Values.Vectors(true), Values.Vectors(false), Values.Colors(), Values.Contextual(), $"{mask.value} {mask == ~0}");
 
-        Print("memory", Memory.Sizes(), Memory.Overlaid(), Memory.FixedBuffers(), Memory.Pointers(), Memory.FunctionPointers(), Memory.Reinterpreted());
+        Print("memory", Memory.Sizes(), Memory.Overlaid(), Memory.FixedBuffers(), Memory.Pointers(), Memory.FunctionPointers(), Memory.Hidden(), Memory.Reinterpreted());
         Print("generics", Generics.Virtual(new Quoting(), new Listing<Player>()), Generics.Virtual(new Listing<int>(), new Quoting()),
             Generics.VirtualOn(new Quoting()), Generics.Statics(), Generics.Singletons(), Generics.Published());
         RunDelegates();

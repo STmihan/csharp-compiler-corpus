@@ -153,6 +153,24 @@ namespace UnityConstructions
             return $"{sum} {product} {value} {table[1](1, 1)} {same("s")} {native(8)} {isAdd}";
         }
 
+        static void Advance<T>(ref Span<T> span, T first)
+        {
+            span[0] = first;
+            span = span.Slice(1);
+        }
+
+        /// <summary>The stub has a `Span` and an `AsSpan` of its own in `System`, which are internal: these are the
+        /// ones of the framework.</summary>
+        public static string Hidden()
+        {
+            int[] items = { 1, 2, 3, 4 };
+            var span = items.AsSpan(0, 3);
+            Advance(ref span, 10);
+            Advance(ref span, 20);
+            Type hidden = typeof(UnityEngine.Object).Assembly.GetType("System.Span`1");
+            return $"{string.Join(",", items)} {span.Length} {typeof(Span<int>).Assembly == typeof(object).Assembly} {hidden.IsNotPublic}";
+        }
+
         public static string Reinterpreted()
         {
             int[] numbers = { 1, 0x3F800000, 3 };
