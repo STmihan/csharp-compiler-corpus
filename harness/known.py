@@ -10,7 +10,7 @@ from __future__ import annotations
 import pathlib
 import re
 
-from .manifest import Library
+from .manifest import PROFILES, Library
 
 # What a compiler under test can fail at, in the order it is checked:
 #   compile  the library compiles
@@ -24,7 +24,7 @@ FRAMEWORK = re.compile(r"net(\d+)")
 Failure = tuple[str, str, str, str]
 
 
-def load(path: pathlib.Path, libraries: list[Library], profiles: tuple[str, ...]) -> set[Failure]:
+def load(path: pathlib.Path, libraries: list[Library]) -> set[Failure]:
     """The failures a file lists. An entry that cannot come up in any run is an error."""
     try:
         text = path.read_text(encoding="utf-8")
@@ -36,14 +36,14 @@ def load(path: pathlib.Path, libraries: list[Library], profiles: tuple[str, ...]
         entry = tuple(line.split("#", 1)[0].split())
         if not entry:
             continue
-        problem = problem_of(entry, by_name, profiles) or ("it is there twice" if entry in found else "")
+        problem = problem_of(entry, by_name) or ("it is there twice" if entry in found else "")
         if problem:
             raise SystemExit(f"{path}:{number}: `{' '.join(entry)}`: {problem}")
         found.add(entry)
     return found
 
 
-def problem_of(entry: tuple[str, ...], libraries: dict[str, Library], profiles: tuple[str, ...]) -> str:
+def problem_of(entry: tuple[str, ...], libraries: dict[str, Library]) -> str:
     """Why an entry cannot be right, or nothing."""
     if len(entry) != 4:
         return "an entry is FRAMEWORK PROFILE LIBRARY CHECK"
@@ -51,12 +51,11 @@ def problem_of(entry: tuple[str, ...], libraries: dict[str, Library], profiles: 
     major = FRAMEWORK.fullmatch(framework)
     if not major:
         return f"`{framework}` is no framework; one is called net10"
-    if profile not in profiles:
-        return f"no profile `{profile}`, only {', '.join(profiles)}"
+    if profile not in PROFILES:
+        return f"no profile `{profile}`, only {', '.join(PROFILES)}"
     if name not in libraries:
         return f"no library `{name}`; see python corpus.py list"
     if check not in CHECKS:
         return f"no check `{check}`, only {', '.join(CHECKS)}"
-    if int(major[1]) in libraries[name].skip_net:
-        return f"{name} is not compiled for .NET {major[1]}"
-    return ""
+    reason = libraries[name].left_out(int(major[1]), profile)
+    return f"{name} is left out there: {reason}" if reason else ""

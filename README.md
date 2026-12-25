@@ -1,6 +1,6 @@
 # C# compiler corpus
 
-Real C# to test a C# compiler with: 22 open-source projects, Roslyn among them, and one written for what
+Real C# to test a C# compiler with: 25 open-source projects, Roslyn among them, and two written for what
 the others do not have. Each is compiled with the compiler under test and with `csc`, and the two results
 are compared by what they do.
 
@@ -24,7 +24,8 @@ python corpus.py run     # checks the corpus itself, with csc alone
 ```
 
 The projects are Git submodules, each at a commit that is known to work. `setup.py` fetches only the
-folders the corpus reads. `git submodule update --init` gets them whole.
+folders the corpus reads. `git submodule update --init` gets them whole; on Windows some paths in them need
+`git config --global core.longpaths true`.
 
 ## Testing a compiler
 
@@ -45,7 +46,7 @@ is one, for [Rustlyn](https://github.com/stasiandr/rustlyn). An adapter should e
 option it does not know: one that it drops without a word makes the comparison worth less than it looks.
 
 ```
-.NET 10.0.15, csc of SDK 10.0.402
+.NET 10.0.15, csc of SDK 10.0.402, modern (/langversion:preview /optimize-)
   Library            Files |      csc          |     compiler     |  verify | program
   Serilog              114 |       ok    1.1s |       ok    1.1s |    same |    same
 ! LiteNetLib            38 |       ok    1.7s |       ok    1.3s | differs |    same
@@ -54,6 +55,7 @@ option it does not know: one that it drops without a word makes the comparison w
 | Option | |
 |---|---|
 | `--net 10,11` | versions of .NET, instead of every one installed |
+| `--profile unity` | how they are compiled, instead of `modern` |
 | `--only A,B` | some libraries; `python corpus.py list` names them |
 | `--all` | the large ones as well, which is Roslyn |
 | `--jobs 4` | libraries at a time |
@@ -61,19 +63,33 @@ option it does not know: one that it drops without a word makes the comparison w
 | `--dotnet DIR` | where .NET is, instead of `DOTNET_ROOT` or the one on the path |
 
 The exit code is 0 when everything passed, or failed only as known. `reports/latest.json` has the results,
-and `out/net10/Serilog/` what they came from, in `csc/` and in `compiler/`: the response file, the log, the
+and `out/net10/modern/Serilog/` what they came from, in `csc/` and in `compiler/`: the response file, the log, the
 assembly, `verify.txt`, and the program with its output.
+
+### Profiles
+
+A run compiles every library, and the program that uses it, in one of three ways:
+
+| Profile | C# | |
+|---|---|---|
+| `modern` | `preview` | not optimized |
+| `unity` | 9 | optimized |
+| `release` | `preview` | optimized |
+
+`unity` is C# as projects for the Unity engine have it. Everything still runs on plain .NET: Unity itself is
+not needed. Most libraries are written in a newer C#, and `csc` does not compile them there either. The run
+names what it leaves out and why, and so does `reports/latest.json`. `release` has those optimized as well.
 
 ### Known failures
 
 A compiler that does not pass everything yet can keep a list of what it fails, and give it with `--known`.
 The list belongs to the compiler, so there is none here. It has one failure a line: the framework, the
-profile, the library and the check, which is `compile`, `verify` or `program`. The profile is how the
-libraries are compiled, and `modern` is the only one.
+profile, the library and the check, which is `compile`, `verify` or `program`.
 
 ```
 # A comment, to the end of the line.
 net10 modern LiteNetLib verify
+net10 unity UniTask program
 ```
 
 A failure that is not on the list fails the run. One that is on it is marked with `~` and does not. When a
@@ -97,14 +113,16 @@ git submodule add --depth 1 https://github.com/owner/project libraries/project
 ```
 
 Describe it in `libraries.toml`; `why` is what it has that the others do not. Add a program to `programs/`
-that prints something that does not depend on the machine or the time, and run
+that prints something that does not depend on the machine or the time, and run it in every profile:
 
 ```sh
 python corpus.py run --only Project
+python corpus.py run --only Project --profile release
+python corpus.py run --only Project --profile unity
 python corpus.py describe            # writes LIBRARIES.md
 ```
 
-To move one to a newer commit, check that commit out in its folder, `git add` it, and run the same two.
+To move one to a newer commit, check that commit out in its folder, `git add` it, and run the same.
 
 ## License
 

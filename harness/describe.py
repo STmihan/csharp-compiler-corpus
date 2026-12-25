@@ -15,7 +15,7 @@ HEADER = f"""\
 
 # The libraries
 
-Each is a submodule at the commit named here, except the one written for this corpus. The license is the
+Each is a submodule at the commit named here, except the ones written for this corpus. The license is the
 library's main one; its file also names what a library borrowed under others.
 
 | Library | What it is | License | Commit |
@@ -45,6 +45,8 @@ def section(library: Library) -> str:
         notes.append("Large: run only when it is named, or with `--all`.")
     if library.skip_net:
         notes.append(f"Not compiled for .NET {' and '.join(map(str, library.skip_net))}.")
+    for profile, reason in library.skip_profile.items():
+        notes.append(f"Left out of the profile `{profile}`: {reason}.")
     link = f"[{repository(library).removeprefix('https://')}]({repository(library)})\n\n" if library.is_submodule else ""
     about = f"\n### {library.name}\n\n{link}{library.why.strip()}\n"
     return about + (f"\n{' '.join(notes)}\n" if notes else "")

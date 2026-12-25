@@ -10,6 +10,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "libraries.toml"
 SUBMODULES = "libraries/"
 
+# What a library and its program are compiled as, and the options that make the difference.
+PROFILES = {
+    "modern": ("/langversion:preview", "/optimize-"),
+    # The C# that Unity has, optimized as for the build of a game.
+    "unity": ("/langversion:9", "/optimize+"),
+    "release": ("/langversion:preview", "/optimize+"),
+}
+DEFAULT_PROFILE = "modern"
+
 
 @dataclasses.dataclass(frozen=True)
 class Library:
@@ -26,6 +35,8 @@ class Library:
     program: str = ""
     implicit_usings: tuple[str, ...] = ()
     skip_net: tuple[int, ...] = ()
+    # Profiles it is left out of, and why.
+    skip_profile: dict[str, str] = dataclasses.field(default_factory=dict)
     large: bool = False
     # Run the regex generator of the SDK over it.
     regex_generator: bool = False
@@ -36,6 +47,8 @@ class Library:
     # `.resx` files, and the class to write for the strings of each.
     resources: tuple[dict[str, str], ...] = ()
     sdk_references: tuple[str, ...] = ()
+    # Assemblies `csc` builds before it, whatever is under test: the name of each, and its folder.
+    dependencies: tuple[dict[str, str], ...] = ()
 
     @property
     def directory(self) -> pathlib.Path:
@@ -44,6 +57,10 @@ class Library:
     @property
     def is_submodule(self) -> bool:
         return self.path.startswith(SUBMODULES)
+
+    def left_out(self, major: int, profile: str) -> str:
+        """Why it is not compiled for a version of .NET in a profile, or nothing."""
+        return f"not for .NET {major}" if major in self.skip_net else self.skip_profile.get(profile, "")
 
     @property
     def folders(self) -> list[str]:
@@ -58,7 +75,7 @@ class Library:
 
 def load() -> list[Library]:
     fields = {field.name: field for field in dataclasses.fields(Library)}
-    required = [name for name, field in fields.items() if field.default is dataclasses.MISSING]
+    required = [name for name, field in fields.items() if field.default is field.default_factory is dataclasses.MISSING]
     libraries = []
     for entry in tomllib.loads(MANIFEST.read_text(encoding="utf-8"))["library"]:
         name = entry.get("name", "?")
@@ -67,6 +84,8 @@ def load() -> list[Library]:
         for key in required:
             if key not in entry:
                 raise SystemExit(f"{MANIFEST.name}: {name} has no `{key}`")
+        for profile in entry.get("skip_profile", {}).keys() - PROFILES.keys():
+            raise SystemExit(f"{MANIFEST.name}: {name} is left out of `{profile}`, which is no profile")
         libraries.append(Library(**{
             key: tuple(value) if isinstance(value, list) else value for key, value in entry.items()
         }))
