@@ -131,7 +131,8 @@ static class Program
         Print("more", nested, failing, children, Logged(), string.Join(" ", Spawner.Every(new List<int> { 1, 2, 3, 4, 5 }, 2)));
         IEnumerator untouched = spawner.Guarded(1, 1);
         (untouched as IDisposable).Dispose();
-        Console.WriteLine($"  {untouched.MoveNext()} {spawner.Log.Count} {spawner == null}");
+        // Not what `MoveNext` says now: `csc` lets a disposed iterator go on before the .NET 9 SDK, and stops it since.
+        Console.WriteLine($"  {spawner.Log.Count} {spawner == null}");
     }
 
     static void RunDelegates()
